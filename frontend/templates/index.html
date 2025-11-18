@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Reflection App</title>
+  <link rel="stylesheet" href="{{ url_for('static', path='/style.css') }}">
+</head>
+<body>
+  <div class="container">
+    <h1>Reflection Journal</h1>
+
+    <section class="form-section">
+      {% if edit_reflection %}
+        <h2>Edit Reflection #{{ edit_reflection.id }}</h2>
+        <form method="post" action="/edit/{{ edit_reflection.id }}">
+      {% else %}
+        <h2>New Reflection</h2>
+        <form method="post" action="/submit">
+      {% endif %}
+
+        <label for="title">Title</label>
+        <input id="title" name="title" type="text" required
+               value="{{ edit_reflection.title if edit_reflection else '' }}" />
+
+        <label for="user">User</label>
+        <input id="user" name="user" type="text" required
+               value="{{ edit_reflection.user if edit_reflection else '' }}" />
+
+        <label for="content">Reflection</label>
+        <textarea id="content" name="content" rows="5" required>{{ (edit_reflection.content if edit_reflection else "") }}</textarea>
+
+        <label for="tags">Tags (comma-separated)</label>
+        <input id="tags"
+               name="tags_raw"
+               type="text"
+               list="tags-options"
+               placeholder="e.g. work, family, gratitude"
+               value="{{ edit_tags_raw if edit_reflection else '' }}" />
+
+        <datalist id="tags-options">
+          {% if available_tags %}
+            {% for tag in available_tags %}
+              <option value="{{ tag }}"></option>
+            {% endfor %}
+          {% endif %}
+        </datalist>
+        <small>Start typing to see existing tags. Use commas to add multiple tags. New tags will be saved and suggested next time.</small>
+
+        <div class="buttons-row">
+          <button type="submit">
+            {% if edit_reflection %}Save Changes{% else %}Submit{% endif %}
+          </button>
+          {% if edit_reflection %}
+            <a class="secondary-btn" href="/">Cancel</a>
+          {% endif %}
+        </div>
+      </form>
+    </section>
+
+    {% if result %}
+    <section class="result-section">
+      <h2>Latest Result</h2>
+      <p><strong>Title:</strong> {{ result.title }}</p>
+      <p><strong>User:</strong> {{ result.user }}</p>
+      <p><strong>Reflection:</strong> {{ result.content }}</p>
+      <p><strong>Tags:</strong>
+        {% if result.tags %}
+          {{ ", ".join(result.tags) }}
+        {% else %}
+          —
+        {% endif %}
+      </p>
+      <p><strong>Detected topics:</strong>
+        {% if result.topics %}
+          {{ ", ".join(result.topics) }}
+        {% else %}
+          —
+        {% endif %}
+      </p>
+      <div class="ai-response">
+        <h3>AI Response</h3>
+        <p>{{ result.ai_response }}</p>
+      </div>
+    </section>
+    {% endif %}
+
+    <section class="history-section">
+      <h2>Recent Reflections</h2>
+      {% if reflections %}
+        <ul>
+          {% for r in reflections %}
+          <li>
+            <div class="reflection-card">
+              <div class="meta">
+                <span class="date">{{ r.created_at.strftime("%Y-%m-%d %H:%M") }}</span>
+              </div>
+              <h3>{{ r.title }} <span class="user">— {{ r.user }}</span></h3>
+              <p class="content">{{ r.content }}</p>
+              <p class="tags">
+                <strong>Tags:</strong>
+                {% if r.tags %}
+                  {{ ", ".join(r.tags) }}
+                {% else %}
+                  —
+                {% endif %}
+              </p>
+              <p class="topics">
+                <strong>Topics:</strong>
+                {% if r.topics %}
+                  {{ ", ".join(r.topics) }}
+                {% else %}
+                  —
+                {% endif %}
+              </p>
+
+              {% if r.ai_response %}
+              <details>
+                <summary>AI response</summary>
+                <p>{{ r.ai_response }}</p>
+              </details>
+              {% endif %}
+
+              <div class="card-actions">
+                <a class="secondary-btn small" href="/edit/{{ r.id }}">Edit</a>
+
+                <form method="post" action="/delete/{{ r.id }}" style="display:inline;">
+                  <button class="danger-btn small" type="submit"
+                          onclick="return confirm('Delete this reflection?');">
+                    Delete
+                  </button>
+                </form>
+              </div>
+            </div>
+          </li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <p>No reflections yet. Write your first one above!</p>
+      {% endif %}
+    </section>
+  </div>
+</body>
+</html>

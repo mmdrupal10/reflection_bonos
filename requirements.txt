@@ -1,0 +1,10 @@
+fastapi
+uvicorn
+jinja2
+sqlalchemy
+python-dotenv
+pydantic
+pydantic_ai
+openai
+httpx
+aiofiles
